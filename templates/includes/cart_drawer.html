@@ -1,0 +1,46 @@
+{% load static automarket_tags %}
+<div id="cartDrawer" class="cart-drawer" aria-hidden="true" role="dialog" aria-label="Savatcha">
+    <div class="drawer-backdrop" data-close-cart></div>
+    <div class="cart-drawer-panel">
+        <div class="drawer-header">
+            <h3 style="font-size:1.1rem;font-weight:700;">Savatchangiz (<span data-badge="cart">{{ cart_count }}</span>)</h3>
+            <button type="button" class="toast-close" data-close-cart aria-label="Yopish" style="font-size:1.6rem;">&times;</button>
+        </div>
+
+        <div id="cartDrawerBody" class="drawer-body">
+            {% if cart_preview_items %}
+                {% for item in cart_preview_items %}
+                    <div class="drawer-item">
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                        {% else %}
+                            <img src="{% static 'images/placeholder-product.svg' %}" alt="{{ item.product.name }}">
+                        {% endif %}
+                        <div style="flex:1;min-width:0;">
+                            <a href="{{ item.product.get_absolute_url }}" style="font-weight:600;font-size:0.86rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ item.product.name }}</a>
+                            <div style="font-size:0.78rem;color:var(--text-secondary);margin:3px 0;">{{ item.quantity }} × {{ item.unit_price|uzs }}</div>
+                            <div style="font-weight:700;font-size:0.88rem;color:var(--accent-hover);">{{ item.line_total|uzs }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center;padding:42px 12px;color:var(--text-secondary);">
+                    <p style="font-weight:600;color:var(--text-primary);margin-bottom:6px;">Savatchangiz bo'sh</p>
+                    <p style="font-size:0.88rem;margin-bottom:18px;">Katalogdan kerakli ehtiyot qismlarni tanlang.</p>
+                    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary btn-sm">Katalogga o'tish</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="drawer-footer">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                <span style="color:var(--text-secondary);font-size:0.9rem;">Jami (yetkazishsiz):</span>
+                <strong id="cartDrawerSubtotal" class="tabular" style="font-size:1.15rem;">{{ cart_subtotal|uzs }}</strong>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <a href="{% url 'cart:detail' %}" class="btn btn-secondary">Savatcha</a>
+                <a href="{% url 'orders:checkout' %}" class="btn btn-primary">Buyurtma berish</a>
+            </div>
+        </div>
+    </div>
+</div>

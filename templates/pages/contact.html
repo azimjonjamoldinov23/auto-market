@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Aloqa — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb"><a href="{% url 'core:home' %}">Bosh sahifa</a><span>/</span><span style="color:var(--text-primary);">Aloqa</span></div>
+        <h1 class="section-title">Biz bilan bog'lanish</h1>
+        <p class="section-subtitle">Savollaringiz yoki ehtiyot qism tanlash bo'yicha murojaatingizni qoldiring</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="form-grid-2" style="gap:28px;">
+            <div class="card">
+                <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:18px;">Xabar yuborish</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+                        {{ form.full_name }}
+                        {% for e in form.full_name.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }} *</label>
+                            {{ form.phone }}
+                            {% for e in form.phone.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.subject.id_for_label }}">{{ form.subject.label }}</label>
+                        {{ form.subject }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="{{ form.message.id_for_label }}">{{ form.message.label }} *</label>
+                        {{ form.message }}
+                        {% for e in form.message.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">Xabar yuborish</button>
+                </form>
+            </div>
+
+            <div class="card" style="height:fit-content;">
+                <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:18px;">Aloqa ma'lumotlari</h2>
+                <div style="display:flex;flex-direction:column;gap:14px;color:var(--text-secondary);">
+                    {% if contact_info.phone %}
+                        <div><strong style="color:var(--text-primary);display:block;">Telefon</strong><a href="tel:{{ contact_info.phone }}" style="color:var(--accent-hover);">{{ contact_info.phone }}</a></div>
+                    {% endif %}
+                    {% if contact_info.secondary_phone %}
+                        <div><strong style="color:var(--text-primary);display:block;">Qo'shimcha telefon</strong><a href="tel:{{ contact_info.secondary_phone }}">{{ contact_info.secondary_phone }}</a></div>
+                    {% endif %}
+                    {% if contact_info.telegram_url %}
+                        <div><strong style="color:var(--text-primary);display:block;">Telegram</strong><a href="{{ contact_info.telegram_url }}" target="_blank" rel="noopener" style="color:var(--accent-hover);">{{ contact_info.telegram }}</a></div>
+                    {% endif %}
+                    {% if contact_info.instagram_url %}
+                        <div><strong style="color:var(--text-primary);display:block;">Instagram</strong><a href="{{ contact_info.instagram_url }}" target="_blank" rel="noopener" style="color:var(--accent-hover);">{{ contact_info.instagram }}</a></div>
+                    {% endif %}
+                    {% if contact_info.email %}
+                        <div><strong style="color:var(--text-primary);display:block;">Email</strong><a href="mailto:{{ contact_info.email }}">{{ contact_info.email }}</a></div>
+                    {% endif %}
+                    {% if contact_info.address %}
+                        <div><strong style="color:var(--text-primary);display:block;">Manzil</strong>{{ contact_info.address }}</div>
+                    {% endif %}
+                    {% if contact_info.working_hours %}
+                        <div><strong style="color:var(--text-primary);display:block;">Ish vaqti</strong>{{ contact_info.working_hours }}</div>
+                    {% endif %}
+                    {% if not contact_info.phone and not contact_info.telegram_url and not contact_info.instagram_url and not contact_info.email %}
+                        <p style="padding:16px;background:var(--bg-primary);border:1px dashed var(--border);border-radius:var(--radius-md);font-size:0.9rem;">
+                            Do'kon telefon raqami, Telegram, Instagram va manzil ma'lumotlari Admin paneldagi <strong>«Aloqa ma'lumotlari»</strong> bo'limidan kiritiladi.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

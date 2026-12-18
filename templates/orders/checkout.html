@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% load automarket_tags l10n %}
+
+{% block title %}Buyurtmani rasmiylashtirish — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Bosh sahifa</a>
+            <span>/</span>
+            <a href="{% url 'cart:detail' %}">Savatcha</a>
+            <span>/</span>
+            <span style="color:var(--text-primary);">Buyurtma berish</span>
+        </div>
+        <h1 class="section-title">Buyurtmani rasmiylashtirish</h1>
+    </div>
+</div>
+
+<div class="container">
+    <form method="post" class="cart-layout">
+        {% csrf_token %}
+
+        <div class="card">
+            <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:20px;">Yetkazib berish ma'lumotlari</h2>
+
+            {% if form.non_field_errors %}
+                <div style="padding:12px 14px;background:var(--error-soft);border:1px solid var(--error);border-radius:var(--radius-sm);margin-bottom:16px;color:#FCA5A5;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+                    {{ form.full_name }}
+                    {% for e in form.full_name.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="{{ form.phone.id_for_label }}">{{ form.phone.label }} *</label>
+                    {{ form.phone }}
+                    {% for e in form.phone.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.region.id_for_label }}">{{ form.region.label }} *</label>
+                {{ form.region }}
+                {% for e in form.region.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.address.id_for_label }}">{{ form.address.label }} *</label>
+                {{ form.address }}
+                {% for e in form.address.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="{{ form.comment.id_for_label }}">{{ form.comment.label }}</label>
+                {{ form.comment }}
+            </div>
+
+            <h2 style="font-size:1.15rem;font-weight:800;margin:24px 0 14px;">To'lov usuli</h2>
+            <div>
+                {% for radio in form.payment_method %}
+                    <label class="payment-option">
+                        {{ radio.tag }}
+                        <span style="font-weight:600;font-size:0.92rem;">{{ radio.choice_label }}</span>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <aside class="card" style="height:fit-content;">
+            <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:16px;">Sizning buyurtmangiz</h2>
+
+            <div style="display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+                {% for item in items %}
+                    <div style="display:flex;justify-content:space-between;gap:10px;font-size:0.88rem;">
+                        <span style="color:var(--text-secondary);">{{ item.product.name }} <strong style="color:var(--text-primary);">×{{ item.quantity }}</strong></span>
+                        <span class="tabular" style="white-space:nowrap;font-weight:600;">{{ item.line_total|uzs }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="summary-row">
+                <span>Mahsulotlar summasi</span>
+                <span class="tabular" style="color:var(--text-primary);">{{ cart.subtotal|uzs }}</span>
+            </div>
+
+            {% if cart.coupon_discount %}
+            <div class="summary-row">
+                <span>Kupon ({{ cart.coupon.code }})</span>
+                <span class="tabular" style="color:var(--success);">−{{ cart.coupon_discount|uzs }}</span>
+            </div>
+            {% endif %}
+
+            <div class="summary-row">
+                <span>Yetkazib berish</span>
+                <span id="checkoutDeliveryFee" class="tabular" style="color:var(--text-primary);">—</span>
+            </div>
+
+            <div class="summary-row summary-total">
+                <span>Jami to'lov:</span>
+                <span id="checkoutGrandTotal" class="tabular">{{ cart.total|uzs }}</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:18px;">Buyurtmani tasdiqlash ✓</button>
+            <p style="font-size:0.78rem;color:var(--text-muted);text-align:center;margin-top:12px;">
+                Yakuniy narx va zaxira server tomonda qayta tekshiriladi.
+            </p>
+        </aside>
+    </form>
+</div>
+
+{{ region_fees|json_script:"region-fees-data" }}
+<script>
+(function () {
+    const fees = JSON.parse(document.getElementById("region-fees-data").textContent || "{}");
+    const baseTotal = {{ cart.total|floatformat:0|unlocalize }};
+    const freeThreshold = {{ free_threshold|unlocalize }};
+    const sel = document.getElementById("id_region");
+    const feeEl = document.getElementById("checkoutDeliveryFee");
+    const grandEl = document.getElementById("checkoutGrandTotal");
+
+    function fmt(n) {
+        return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+    }
+    function recalc() {
+        if (!sel) return;
+        const rawFee = fees[sel.value] || 0;
+        const fee = baseTotal >= freeThreshold ? 0 : rawFee;
+        if (feeEl) feeEl.textContent = fee === 0 ? "Bepul" : fmt(fee);
+        if (grandEl) grandEl.textContent = fmt(baseTotal + fee);
+    }
+    if (sel) sel.addEventListener("change", recalc);
+    recalc();
+})();
+</script>
+{% endblock %}

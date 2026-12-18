@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load static automarket_tags %}
+
+{% block title %}{% if active_category %}{{ active_category.name }}{% else %}Katalog{% endif %} — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Bosh sahifa</a>
+            <span>/</span>
+            {% if active_category %}
+                <a href="{% url 'catalog:product_list' %}">Katalog</a>
+                <span>/</span>
+                <span style="color:var(--text-primary);">{{ active_category.name }}</span>
+            {% else %}
+                <span style="color:var(--text-primary);">Katalog</span>
+            {% endif %}
+        </div>
+        <h1 class="section-title">{% if active_category %}{{ active_category.name }}{% else %}Barcha mahsulotlar{% endif %}</h1>
+        {% if active_category and active_category.description %}
+            <p class="section-subtitle">{{ active_category.description }}</p>
+        {% else %}
+            <p class="section-subtitle">Jami {{ total_results }} ta mahsulot topildi</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container">
+    <div class="catalog-layout">
+        <!-- Filters Sidebar -->
+        <aside class="filter-panel" aria-label="Filtrlar">
+            <form method="get" action="{% if active_category %}{{ active_category.get_absolute_url }}{% else %}{% url 'catalog:product_list' %}{% endif %}">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+                    <h2 style="font-size:1.05rem;font-weight:700;">Filtrlar</h2>
+                    <a href="{% url 'catalog:product_list' %}" style="font-size:0.82rem;color:var(--accent-hover);">Tozalash</a>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="f_q">Qidiruv</label>
+                    <input id="f_q" type="search" name="q" value="{{ q }}" class="form-input" placeholder="Nom, SKU, brend...">
+                </div>
+
+                {% if not active_category %}
+                <div class="form-group">
+                    <label class="form-label" for="f_cat">Kategoriya</label>
+                    <select id="f_cat" name="category" class="form-input">
+                        <option value="">Barchasi</option>
+                        {% for c in categories %}
+                            <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }} ({{ c.active_count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label class="form-label" for="f_brand">Brend</label>
+                    <select id="f_brand" name="brand" class="form-input">
+                        <option value="">Barcha brendlar</option>
+                        {% for b in brands %}
+                            <option value="{{ b.slug }}" {% if selected_brand == b.slug %}selected{% endif %}>{{ b.name }} ({{ b.active_count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="f_car">Avtomobil modeli</label>
+                    <select id="f_car" name="car" class="form-input">
+                        <option value="">Barcha modellar</option>
+                        {% for cm in car_models %}
+                            <option value="{{ cm.slug }}" {% if selected_car == cm.slug %}selected{% endif %}>{{ cm.make }} {{ cm.model_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-grid-2" style="gap:10px;margin-bottom:16px;">
+                    <div>
+                        <label class="form-label" for="f_min">Min narx</label>
+                        <input id="f_min" type="number" name="min_price" value="{{ min_price }}" class="form-input" placeholder="0" min="0" step="10000">
+                    </div>
+                    <div>
+                        <label class="form-label" for="f_max">Max narx</label>
+                        <input id="f_max" type="number" name="max_price" value="{{ max_price }}" class="form-input" placeholder="5 000 000" min="0" step="10000">
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+                    <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;cursor:pointer;">
+                        <input type="checkbox" name="in_stock" value="1" {% if in_stock %}checked{% endif %}>
+                        Faqat omborda mavjud
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;font-size:0.9rem;cursor:pointer;">
+                        <input type="checkbox" name="sale" value="1" {% if on_sale %}checked{% endif %}>
+                        Faqat chegirmadagilar
+                    </label>
+                </div>
+
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Qo'llash</button>
+            </form>
+        </aside>
+
+        <!-- Product Listing -->
+        <div>
+            <div class="catalog-toolbar">
+                <div style="font-size:0.9rem;color:var(--text-secondary);">
+                    Topildi: <strong style="color:var(--text-primary);">{{ total_results }}</strong> ta mahsulot
+                </div>
+                <form method="get" style="display:flex;align-items:center;gap:10px;">
+                    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                    {% if selected_category and not active_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                    {% if selected_brand %}<input type="hidden" name="brand" value="{{ selected_brand }}">{% endif %}
+                    {% if selected_car %}<input type="hidden" name="car" value="{{ selected_car }}">{% endif %}
+                    {% if min_price %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+                    {% if max_price %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+                    {% if in_stock %}<input type="hidden" name="in_stock" value="1">{% endif %}
+                    {% if on_sale %}<input type="hidden" name="sale" value="1">{% endif %}
+                    <label for="sortSelect" style="font-size:0.86rem;color:var(--text-secondary);white-space:nowrap;">Saralash:</label>
+                    <select id="sortSelect" name="sort" class="form-input" style="width:auto;padding:8px 12px;" onchange="this.form.submit()">
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Eng ko'p sotilganlar</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Arzonidan qimmatiga</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Qimmatidan arzoniga</option>
+                        <option value="new" {% if sort == 'new' %}selected{% endif %}>Yangi mahsulotlar</option>
+                        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Reyting bo'yicha</option>
+                    </select>
+                </form>
+            </div>
+
+            {% if products %}
+                <div class="products-grid" style="grid-template-columns:repeat(auto-fill,minmax(225px,1fr));">
+                    {% for product in products %}
+                        {% include "includes/product_card.html" with product=product %}
+                    {% endfor %}
+                </div>
+                {% include "includes/pagination.html" %}
+            {% else %}
+                <div class="empty-state">
+                    <h3>Mos mahsulot topilmadi</h3>
+                    <p>Qidiruv so'zi yoki filtrlarni o'zgartirib ko'ring.</p>
+                    <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Barcha mahsulotlarni ko'rish</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

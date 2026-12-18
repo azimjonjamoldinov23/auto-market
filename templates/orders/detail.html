@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load automarket_tags %}
+
+{% block title %}Buyurtma #{{ order.order_number }} — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Bosh sahifa</a>
+            <span>/</span>
+            <a href="{% url 'accounts:orders' %}">Buyurtmalarim</a>
+            <span>/</span>
+            <span style="color:var(--text-primary);">{{ order.order_number }}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <h1 class="section-title">Buyurtma #{{ order.order_number }}</h1>
+            <span class="badge {{ order.status_badge_class }}" style="font-size:0.86rem;padding:7px 14px;">{{ order.get_status_display }}</span>
+        </div>
+    </div>
+</div>
+
+<div class="container" style="padding:32px 24px 64px;">
+    <div class="form-grid-2" style="margin-bottom:24px;">
+        <div class="card">
+            <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">Qabul qiluvchi va manzil</h2>
+            <p style="color:var(--text-secondary);font-size:0.92rem;line-height:1.8;">
+                <strong style="color:var(--text-primary);">{{ order.full_name }}</strong><br>
+                Telefon: {{ order.phone }}<br>
+                Hudud: {{ order.region_name }}<br>
+                Manzil: {{ order.address }}<br>
+                {% if order.comment %}Izoh: {{ order.comment }}{% endif %}
+            </p>
+        </div>
+        <div class="card">
+            <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:12px;">To'lov va hisob-kitob</h2>
+            <div class="summary-row"><span>Sana:</span><span>{{ order.created_at|date:"d.m.Y H:i" }}</span></div>
+            <div class="summary-row"><span>To'lov usuli:</span><span>{{ order.get_payment_method_display }}</span></div>
+            <div class="summary-row"><span>Mahsulotlar:</span><span class="tabular">{{ order.subtotal|uzs }}</span></div>
+            {% if order.discount_amount %}
+                <div class="summary-row"><span>Chegirma ({{ order.coupon_code }}):</span><span class="tabular" style="color:var(--success);">−{{ order.discount_amount|uzs }}</span></div>
+            {% endif %}
+            <div class="summary-row"><span>Yetkazish:</span><span class="tabular">{% if order.delivery_fee %}{{ order.delivery_fee|uzs }}{% else %}Bepul{% endif %}</span></div>
+            <div class="summary-row summary-total"><span>Jami:</span><span class="tabular">{{ order.total|uzs }}</span></div>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Mahsulot</th>
+                    <th>SKU</th>
+                    <th>Narx</th>
+                    <th>Miqdor</th>
+                    <th>Jami</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items.all %}
+                    <tr>
+                        <td>
+                            {% if item.product %}
+                                <a href="{{ item.product.get_absolute_url }}" style="color:var(--accent-hover);font-weight:600;">{{ item.product_name }}</a>
+                            {% else %}
+                                {{ item.product_name }}
+                            {% endif %}
+                        </td>
+                        <td>{{ item.product_sku }}</td>
+                        <td class="tabular">{{ item.unit_price|uzs }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td class="tabular"><strong>{{ item.line_total|uzs }}</strong></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

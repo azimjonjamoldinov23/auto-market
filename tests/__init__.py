@@ -1,0 +1,1 @@
+# AUTO MARKET tests package

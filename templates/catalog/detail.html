@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% load static automarket_tags %}
+
+{% block title %}{{ product.name }} — {{ site_settings.site_name }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header" style="padding:22px 0;">
+    <div class="container">
+        <div class="product-page-header-row">
+            <button type="button" class="product-back-button" data-product-back data-fallback="{{ product.category.get_absolute_url }}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5"></path>
+                    <path d="m12 19-7-7 7-7"></path>
+                </svg>
+                <span>Orqaga</span>
+            </button>
+            <div class="breadcrumb" style="margin:0;">
+                <a href="{% url 'core:home' %}">Bosh sahifa</a>
+                <span>/</span>
+                <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>
+                <span>/</span>
+                <span style="color:var(--text-primary);">{{ product.name|truncatechars:42 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="detail-grid">
+        <!-- Gallery -->
+        <div>
+            <div class="gallery-main">
+                {% if product.image %}
+                    <img id="mainProductImage" src="{{ product.image.url }}?v=20261218-photos4" alt="{{ product.name }}">
+                {% else %}
+                    <img id="mainProductImage" src="{% static 'images/placeholder-product.svg' %}" alt="{{ product.name }}">
+                {% endif %}
+            </div>
+            {% if product.gallery.all %}
+                <div class="gallery-thumbs">
+                    {% if product.image %}
+                        <button type="button" class="gallery-thumb active" data-src="{{ product.image.url }}?v=20261218-photos4">
+                            <img src="{{ product.image.url }}?v=20261218-photos4" alt="{{ product.name }}">
+                        </button>
+                    {% endif %}
+                    {% for img in product.gallery.all %}
+                        <button type="button" class="gallery-thumb" data-src="{{ img.image.url }}">
+                            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Product Purchase Info -->
+        <div class="detail-panel">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <a href="{% url 'catalog:product_list' %}?brand={{ product.brand.slug }}" class="badge badge-accent">{{ product.brand.name }}</a>
+                {% if product.has_discount %}
+                    <span class="badge badge-sale">-{{ product.discount_percent }}% chegirma</span>
+                {% endif %}
+                {% if product.is_new %}
+                    <span class="badge badge-new">Yangi</span>
+                {% endif %}
+                {% if product.is_demo %}
+                    <span class="badge badge-neutral">Demo</span>
+                {% endif %}
+            </div>
+
+            <h1 style="font-size:clamp(1.35rem,2.4vw,1.9rem);font-weight:800;line-height:1.25;margin-bottom:12px;">{{ product.name }}</h1>
+
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:0.88rem;color:var(--text-secondary);margin-bottom:18px;">
+                <span>SKU: <strong style="color:var(--text-primary);">{{ product.sku }}</strong></span>
+                <span>•</span>
+                <span><span class="star-gold">★</span> <strong style="color:var(--text-primary);">{{ product.rating }}</strong> ({{ product.reviews_count }} sharh)</span>
+                <span>•</span>
+                <span>Sotilgan: <strong style="color:var(--text-primary);">{{ product.sold_count }}</strong></span>
+            </div>
+
+            <div style="padding:18px;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;">
+                {% if product.has_discount %}
+                    <div style="font-size:0.94rem;color:var(--text-muted);text-decoration:line-through;" class="tabular">{{ product.price|uzs }}</div>
+                {% endif %}
+                <div style="font-size:2rem;font-weight:800;color:var(--text-primary);" class="tabular">{{ product.final_price|uzs }}</div>
+                <div style="margin-top:6px;font-size:0.88rem;font-weight:600;" class="{% if product.in_stock %}stock-in{% else %}stock-out{% endif %}">
+                    {% if product.in_stock %}
+                        ✓ Omborda mavjud: {{ product.stock }} dona
+                    {% else %}
+                        ✕ Hozirda omborda mavjud emas
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Add to cart & Favorite -->
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;">
+                {% if product.in_stock %}
+                    <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-to-cart" style="display:flex;gap:12px;flex:1;flex-wrap:wrap;">
+                        {% csrf_token %}
+                        <div class="qty-control" data-qty-stepper>
+                            <button type="button" class="qty-btn" data-qty-dec aria-label="Kamaytirish">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input" aria-label="Miqdor">
+                            <button type="button" class="qty-btn" data-qty-inc aria-label="Oshirish">+</button>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg" style="flex:1;min-width:190px;">Savatchaga qo'shish</button>
+                    </form>
+                {% endif %}
+
+                <form action="{% url 'favorites:toggle' product.id %}" method="post" class="js-toggle-fav">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-lg {% if product.id in favorite_product_ids %}active{% endif %}" title="Sevimlilarga qo'shish" aria-label="Sevimlilarga qo'shish">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="{% if product.id in favorite_product_ids %}var(--error){% else %}none{% endif %}" stroke="{% if product.id in favorite_product_ids %}var(--error){% else %}currentColor{% endif %}" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    </button>
+                </form>
+            </div>
+
+            {% if product.compatibility_text %}
+                <div style="padding:14px 16px;background:var(--accent-soft);border:1px solid rgba(38,117,245,0.28);border-radius:var(--radius-md);margin-bottom:18px;">
+                    <div style="font-size:0.8rem;font-weight:700;color:#6EA8FE;margin-bottom:4px;">MOS AVTOMOBIL MODELLARI</div>
+                    <div style="font-size:0.9rem;color:var(--text-primary);">{{ product.compatibility_text }}</div>
+                </div>
+            {% endif %}
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.84rem;color:var(--text-secondary);">
+                <div style="padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-sm);border:1px solid var(--border);">🚚 Tezkor yetkazish (1-3 kun)</div>
+                <div style="padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-sm);border:1px solid var(--border);">🛡 Kafolatli original sifat</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Description & Specifications -->
+    <div class="form-grid-2" style="gap:24px;margin-bottom:48px;">
+        <div class="card">
+            <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:14px;">Mahsulot tavsifi</h2>
+            <p style="color:var(--text-secondary);white-space:pre-line;">{{ product.description }}</p>
+        </div>
+
+        <div class="card">
+            <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:14px;">Texnik xususiyatlar</h2>
+            <table class="specs-table">
+                <tr><td>Kategoriya</td><td><strong>{{ product.category.name }}</strong></td></tr>
+                <tr><td>Brend</td><td><strong>{{ product.brand.name }}</strong> {% if product.brand.country %}({{ product.brand.country }}){% endif %}</td></tr>
+                <tr><td>SKU (Artikul)</td><td><strong>{{ product.sku }}</strong></td></tr>
+                {% for key, val in product.specifications.items %}
+                    <tr><td>{{ key }}</td><td><strong>{{ val }}</strong></td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <!-- Reviews -->
+    <section id="reviews" style="margin-bottom:56px;">
+        <div class="form-grid-2" style="gap:24px;">
+            <div class="card">
+                <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:16px;">Mijozlar sharhlari ({{ reviews.count }})</h2>
+                {% if reviews %}
+                    <div style="display:flex;flex-direction:column;gap:14px;">
+                        {% for r in reviews %}
+                            <div style="padding:14px;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-md);">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                                    <strong>{{ r.author_name }} {% if r.is_verified %}<span class="badge badge-success">Tasdiqlangan</span>{% endif %}</strong>
+                                    <span class="star-gold">{% for i in r.rating|range_stars %}★{% endfor %}</span>
+                                </div>
+                                <p style="color:var(--text-secondary);font-size:0.9rem;">{{ r.comment }}</p>
+                                <div style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">{{ r.created_at|date:"d.m.Y" }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color:var(--text-secondary);">Hozircha bu mahsulotga sharh qoldirilmagan. Birinchi bo'lib fikringizni yozing!</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:16px;">Sharh qoldirish</h2>
+                <form action="{% url 'reviews:add' product.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label class="form-label">{{ review_form.author_name.label }}</label>
+                        {{ review_form.author_name }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ review_form.rating.label }}</label>
+                        {{ review_form.rating }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ review_form.comment.label }}</label>
+                        {{ review_form.comment }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sharh yuborish</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Related Products -->
+    {% if related_products %}
+    <section style="margin-bottom:64px;">
+        <div class="section-header">
+            <h2 class="section-title">O'xshash mahsulotlar</h2>
+            <a href="{{ product.category.get_absolute_url }}" class="btn btn-outline btn-sm">Barchasi →</a>
+        </div>
+        <div class="products-grid">
+            {% for rp in related_products %}
+                {% include "includes/product_card.html" with product=rp %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+<script>
+document.querySelectorAll('[data-product-back]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        if (document.referrer && new URL(document.referrer).origin === window.location.origin) {
+            window.history.back();
+            return;
+        }
+        window.location.href = button.dataset.fallback;
+    });
+});
+</script>
+{% endblock %}

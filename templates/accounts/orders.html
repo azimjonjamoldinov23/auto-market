@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load automarket_tags %}
+
+{% block title %}Buyurtmalarim — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Bosh sahifa</a><span>/</span>
+            <a href="{% url 'accounts:profile' %}">Profil</a><span>/</span>
+            <span style="color:var(--text-primary);">Buyurtmalarim</span>
+        </div>
+        <h1 class="section-title">Buyurtmalar tarixi</h1>
+    </div>
+</div>
+
+<div class="container" style="padding:36px 24px 64px;">
+    {% if orders %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Buyurtma raqami</th>
+                        <th>Sana</th>
+                        <th>Manzil</th>
+                        <th>To'lov usuli</th>
+                        <th>Summa</th>
+                        <th>Holati</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td><strong>{{ order.order_number }}</strong></td>
+                            <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                            <td>{{ order.region_name }}</td>
+                            <td>{{ order.get_payment_method_display }}</td>
+                            <td class="tabular"><strong>{{ order.total|uzs }}</strong></td>
+                            <td><span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span></td>
+                            <td><a href="{% url 'orders:detail' order.order_number %}" class="btn btn-secondary btn-sm">Ko'rish</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>Hozircha buyurtmalaringiz yo'q</h3>
+            <p>Katalogdan mahsulot tanlab birinchi buyurtmangizni rasmiylashtiring.</p>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Xarid qilish</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

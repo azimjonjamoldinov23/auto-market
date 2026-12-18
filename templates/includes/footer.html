@@ -1,0 +1,77 @@
+{% load static %}
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <a href="{% url 'core:home' %}" style="display:inline-block;margin-bottom:14px;">
+                    <img src="{% static 'images/logo.svg' %}" alt="AUTO MARKET" style="height:40px;width:auto;">
+                </a>
+                <p style="color:var(--text-secondary);font-size:0.9rem;max-width:340px;">
+                    {{ site_settings.footer_about }}
+                </p>
+                <div style="margin-top:16px;font-size:0.82rem;color:var(--text-muted);">
+                    {{ site_settings.tagline }}
+                </div>
+            </div>
+
+            <div>
+                <h4 class="footer-title">Katalog</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'catalog:product_list' %}">Barcha mahsulotlar</a></li>
+                    <li><a href="{% url 'catalog:category_list' %}">Kategoriyalar</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?sale=1">Chegirmadagilar</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?sort=new">Yangi mahsulotlar</a></li>
+                    <li><a href="{% url 'catalog:product_list' %}?sort=popular">Eng ko'p sotilganlar</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-title">Ma'lumot</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'core:about' %}">Biz haqimizda</a></li>
+                    <li><a href="{% url 'core:delivery' %}">Yetkazib berish</a></li>
+                    <li><a href="{% url 'core:payment' %}">To'lov usullari</a></li>
+                    <li><a href="{% url 'core:faq' %}">Ko'p beriladigan savollar</a></li>
+                    <li><a href="{% url 'core:privacy' %}">Maxfiylik siyosati</a></li>
+                    <li><a href="{% url 'core:terms' %}">Foydalanish shartlari</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="footer-title">Aloqa</h4>
+                <ul class="footer-links">
+                    {% if contact_info.phone %}
+                        <li><a href="tel:{{ contact_info.phone }}">📞 {{ contact_info.phone }}</a></li>
+                    {% endif %}
+                    {% if contact_info.telegram_url %}
+                        <li><a href="{{ contact_info.telegram_url }}" target="_blank" rel="noopener">Telegram: {{ contact_info.telegram }}</a></li>
+                    {% endif %}
+                    {% if contact_info.instagram_url %}
+                        <li><a href="{{ contact_info.instagram_url }}" target="_blank" rel="noopener">Instagram: {{ contact_info.instagram }}</a></li>
+                    {% endif %}
+                    {% if contact_info.email %}
+                        <li><a href="mailto:{{ contact_info.email }}">{{ contact_info.email }}</a></li>
+                    {% endif %}
+                    {% if contact_info.address %}
+                        <li style="color:var(--text-secondary);font-size:0.88rem;">{{ contact_info.address }}</li>
+                    {% endif %}
+                    {% if not contact_info.phone and not contact_info.telegram_url and not contact_info.instagram_url and not contact_info.email %}
+                        <li style="color:var(--text-muted);font-size:0.86rem;">Aloqa ma'lumotlari Admin panel orqali kiritiladi.</li>
+                    {% endif %}
+                    <li style="margin-top:6px;">
+                        <a href="{% url 'core:contact' %}" class="btn btn-outline btn-sm">Xabar yuborish →</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>© {% now "Y" %} {{ site_settings.site_name }}. Barcha huquqlar himoyalangan.</span>
+            <div style="display:flex;gap:16px;">
+                <a href="{% url 'core:privacy' %}">Maxfiylik</a>
+                <a href="{% url 'core:terms' %}">Shartlar</a>
+                <a href="{% url 'core:contact' %}">Yordam</a>
+            </div>
+        </div>
+    </div>
+</footer>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Kirish — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div style="text-align:center;margin-bottom:26px;">
+            <img src="{% static 'images/logo.svg' %}" alt="AUTO MARKET" style="height:42px;width:auto;margin:0 auto 14px;">
+            <h1 style="font-size:1.5rem;font-weight:800;">Hisobga kirish</h1>
+            <p style="color:var(--text-secondary);font-size:0.9rem;margin-top:4px;">Buyurtmalar va sevimlilaringizni boshqaring</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="form-group">
+                <label class="form-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+                {{ form.username }}
+                {% for e in form.username.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+                {{ form.password }}
+                {% for e in form.password.errors %}<span class="form-error">{{ e }}</span>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:8px;">Kirish</button>
+        </form>
+
+        <div style="text-align:center;margin-top:20px;font-size:0.9rem;color:var(--text-secondary);">
+            Hisobingiz yo'qmi? <a href="{% url 'accounts:register' %}" style="color:var(--accent-hover);font-weight:600;">Ro'yxatdan o'ting</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

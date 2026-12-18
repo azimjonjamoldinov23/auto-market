@@ -1,0 +1,10 @@
+<div id="toastContainer" class="toast-container" aria-live="polite">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="toast {% if 'success' in message.tags %}success{% elif 'error' in message.tags %}error{% elif 'warning' in message.tags %}warning{% endif %}" role="status">
+                <span>{{ message }}</span>
+                <button type="button" class="toast-close" aria-label="Yopish">&times;</button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>

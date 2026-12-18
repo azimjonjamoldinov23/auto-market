@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load automarket_tags %}
+
+{% block title %}Profilim — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+<div class="page-header">
+    <div class="container">
+        <h1 class="section-title">Shaxsiy kabinet</h1>
+        <p class="section-subtitle">Xush kelibsiz, {{ user.display_name }}</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="account-layout">
+        <aside class="card" style="height:fit-content;">
+            <a href="{% url 'accounts:profile' %}" class="account-nav-link active">👤 Profil sozlamalari</a>
+            <a href="{% url 'accounts:orders' %}" class="account-nav-link">📦 Buyurtmalarim ({{ orders_count }})</a>
+            <a href="{% url 'accounts:favorites' %}" class="account-nav-link">❤ Sevimlilar ({{ favorites_count }})</a>
+            <a href="{% url 'cart:detail' %}" class="account-nav-link">🛒 Savatcha ({{ cart_count }})</a>
+            {% if user.is_staff %}
+                <a href="/admin/" class="account-nav-link" style="color:var(--accent-hover);">⚙ Admin panel</a>
+            {% endif %}
+            <form action="{% url 'accounts:logout' %}" method="post" style="margin-top:14px;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Chiqish</button>
+            </form>
+        </aside>
+
+        <div style="display:flex;flex-direction:column;gap:24px;">
+            <div class="card">
+                <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:18px;">Profil ma'lumotlarini tahrirlash</h2>
+                <div class="profile-photo-block">
+                    <div class="profile-avatar-wrap">
+                        {% if user.profile_image %}
+                            <button class="profile-photo-trigger" type="button" data-open-profile-photo aria-label="Profil suratini kattalashtirib ko'rish">
+                                <img class="profile-photo" data-profile-preview src="{{ user.profile_image.url }}" alt="{{ user.display_name }} profil rasmi">
+                            </button>
+                        {% else %}
+                            <button class="profile-photo-trigger" type="button" data-open-profile-photo aria-label="Profil suratini kattalashtirib ko'rish" hidden>
+                                <img class="profile-photo" data-profile-preview src="" alt="{{ user.display_name }} profil rasmi">
+                            </button>
+                            <div class="profile-photo profile-photo-placeholder" data-profile-initial aria-hidden="true">{{ user.first_name|first|default:user.username|first|upper }}</div>
+                        {% endif %}
+                    </div>
+                    <div><strong>{{ user.display_name }}</strong><p class="section-subtitle">Profil rasmini yuklang yoki almashtiring</p></div>
+                </div>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">{{ form.first_name.label }}</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ form.last_name.label }}</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label">{{ form.phone.label }}</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ form.email.label }}</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.region.label }}</label>
+                        {{ form.region }}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ form.address.label }}</label>
+                        {{ form.address }}
+                    </div>
+                    <div class="form-group">
+                        <span class="form-label">Surat</span>
+                        <div class="profile-upload-row">
+                            <label class="btn btn-secondary profile-upload-button" for="{{ form.profile_image.id_for_label }}">Surat yuklash</label>
+                            {{ form.profile_image }}
+                            <span class="profile-file-name" data-profile-file-name>JPG, PNG yoki WEBP</span>
+                        </div>
+                        {% if form.profile_image.errors %}<div class="form-error">{{ form.profile_image.errors }}</div>{% endif %}
+                        <small class="section-subtitle">JPG yoki PNG rasm tanlang.</small>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Saqlash</button>
+                </form>
+            </div>
+
+            {% if recent_orders %}
+                <div class="card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                        <h2 style="font-size:1.15rem;font-weight:800;">So'nggi buyurtmalar</h2>
+                        <a href="{% url 'accounts:orders' %}" style="font-size:0.86rem;color:var(--accent-hover);">Barchasi →</a>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr><th>Raqam</th><th>Sana</th><th>Summa</th><th>Holat</th></tr></thead>
+                            <tbody>
+                                {% for o in recent_orders %}
+                                    <tr>
+                                        <td><a href="{% url 'orders:detail' o.order_number %}" style="color:var(--accent-hover);font-weight:600;">{{ o.order_number }}</a></td>
+                                        <td>{{ o.created_at|date:"d.m.Y" }}</td>
+                                        <td class="tabular">{{ o.total|uzs }}</td>
+                                        <td><span class="badge {{ o.status_badge_class }}">{{ o.get_status_display }}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<div class="profile-photo-lightbox" data-profile-lightbox hidden role="dialog" aria-modal="true" aria-label="Profil surati">
+    <button class="profile-photo-lightbox-close" type="button" data-close-profile-photo aria-label="Yopish">&times;</button>
+    <img src="" alt="Kattalashtirilgan profil surati" data-profile-large>
+</div>
+</div>
+{% endblock %}

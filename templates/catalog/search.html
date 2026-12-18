@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load automarket_tags %}
+
+{% block title %}Qidiruv: {{ q|default:"Barcha mahsulotlar" }} — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Bosh sahifa</a>
+            <span>/</span>
+            <span style="color:var(--text-primary);">Qidiruv</span>
+        </div>
+        <h1 class="section-title">
+            {% if q %}“{{ q }}” bo'yicha qidiruv natijalari{% else %}Mahsulot qidirish{% endif %}
+        </h1>
+        <p class="section-subtitle">Jami {{ total_results }} ta mahsulot topildi</p>
+        <form action="{% url 'catalog:search' %}" method="get" style="display:flex;gap:10px;max-width:600px;margin-top:16px;">
+            <input type="search" name="q" value="{{ q }}" class="form-input" placeholder="Nom, SKU, brend yoki avtomobil modeli...">
+            <button type="submit" class="btn btn-primary">Qidirish</button>
+        </form>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                    {% include "includes/product_card.html" with product=product %}
+                {% endfor %}
+            </div>
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state">
+                <h3>Hech narsa topilmadi</h3>
+                <p>Boshqa so'z yoki SKU artikul bilan qidirib ko'ring.</p>
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-primary">Katalogga o'tish</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

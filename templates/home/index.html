@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% load static automarket_tags %}
+
+{% block title %}{{ site_settings.site_name }} — Avtomobil ehtiyot qismlari va aksessuarlari internet-do'koni{% endblock %}
+
+{% block content %}
+<!-- 1. HERO SECTION -->
+<section class="hero">
+    <div class="hero-bg">
+        {% if hero_banner and hero_banner.image %}
+            <img src="{{ hero_banner.image.url }}" alt="{{ hero_banner.title }}" loading="eager">
+        {% else %}
+            <img src="{% static 'images/placeholder-product.svg' %}" alt="AUTO MARKET">
+        {% endif %}
+    </div>
+    <div class="hero-overlay"></div>
+
+    <div class="container">
+        <div class="hero-content">
+            <span class="badge badge-accent hero-anim-1">
+                {% if hero_banner and hero_banner.badge_text %}{{ hero_banner.badge_text }}{% else %}PREMIUM KATALOG{% endif %}
+            </span>
+
+            <h1 class="hero-title hero-anim-2">
+                {% if hero_banner %}{{ hero_banner.title }}{% else %}{{ site_settings.hero_title }}{% endif %}
+            </h1>
+
+            <p class="hero-subtitle hero-anim-3">
+                {% if hero_banner %}{{ hero_banner.subtitle }}{% else %}{{ site_settings.hero_subtitle }}{% endif %}
+            </p>
+
+            <!-- Instant search bar -->
+            <form action="{% url 'catalog:search' %}" method="get" class="hero-search hero-anim-3" role="search">
+                <input type="search" name="q" placeholder="Qism nomi, SKU yoki avtomobil modeli (Cobalt, Camry, Brembo)..." aria-label="Mahsulot qidirish">
+                <button type="submit" class="btn btn-primary">Topish</button>
+            </form>
+
+            <div class="hero-ctas hero-anim-4">
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-primary btn-lg">Xarid qilish →</a>
+                <a href="{% url 'catalog:category_list' %}" class="btn btn-secondary btn-lg">Kategoriyalar</a>
+            </div>
+
+            <div class="hero-stats hero-anim-4">
+                <div>
+                    <div class="hero-stat-val tabular">{{ stats.products_count }}+</div>
+                    <div class="hero-stat-lbl">Mahsulotlar</div>
+                </div>
+                <div>
+                    <div class="hero-stat-val tabular">{{ stats.brands_count }}+</div>
+                    <div class="hero-stat-lbl">Ishonchli brendlar</div>
+                </div>
+                <div>
+                    <div class="hero-stat-val tabular">{{ stats.categories_count }}</div>
+                    <div class="hero-stat-lbl">Asosiy bo'lim</div>
+                </div>
+                <div>
+                    <div class="hero-stat-val">14</div>
+                    <div class="hero-stat-lbl">Hududga yetkazish</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container newyear-promo-container">
+    <section class="newyear-promo" aria-label="Yangi yil chegirmasi">
+        <div class="newyear-copy">
+            <span class="newyear-kicker">YANGI YIL MAXSUS TAKLIFI</span>
+            <h2>Yangi yil xaridlariga <span>50% chegirma</span></h2>
+            <p>Taklif 2027-yil 1-yanvargacha amal qiladi</p>
+        </div>
+        <div class="newyear-timer" data-newyear-countdown data-deadline="2027-01-01T00:00:00+05:00" aria-label="Yangi yilgacha qolgan vaqt">
+            <div><strong data-time-days>13</strong><span>kun</span></div>
+            <div><strong data-time-hours>00</strong><span>soat</span></div>
+            <div><strong data-time-minutes>00</strong><span>daqiqa</span></div>
+            <div><strong data-time-seconds>00</strong><span>soniya</span></div>
+        </div>
+    </section>
+</div>
+
+<!-- 2. CATEGORIES -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Kategoriyalar</h2>
+                <p class="section-subtitle">Avtomobilingiz uchun kerakli bo'limni tanlang</p>
+            </div>
+            <a href="{% url 'catalog:category_list' %}" class="btn btn-outline btn-sm">Barchasi →</a>
+        </div>
+
+        <div class="categories-grid">
+            {% for cat in categories %}
+                <a href="{{ cat.get_absolute_url }}" class="category-card reveal">
+                    <div class="category-card-media">
+                        {% if cat.image %}
+                            <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
+                        {% else %}
+                            <img src="{% static 'images/placeholder-product.svg' %}" alt="{{ cat.name }}" loading="lazy">
+                        {% endif %}
+                    </div>
+                    <div class="category-card-body">
+                        <span class="category-card-title">{{ cat.name }}</span>
+                        <span class="category-card-count tabular">{{ cat.active_count }}</span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- 3. FEATURED / POPULAR PRODUCTS -->
+{% if featured_products %}
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Mashhur mahsulotlar</h2>
+                <p class="section-subtitle">Mijozlarimiz eng ko'p tanlayotgan original qismlar</p>
+            </div>
+            <a href="{% url 'catalog:product_list' %}?sort=popular" class="btn btn-outline btn-sm">Barchasini ko'rish →</a>
+        </div>
+        <div class="products-grid">
+            {% for product in featured_products %}
+                {% include "includes/product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 4. PROMO BANNERS -->
+{% if promo_banners %}
+<section class="section">
+    <div class="container">
+        <div class="promo-grid">
+            {% for banner in promo_banners %}
+                <div class="promo-card reveal">
+                    {% if banner.image %}
+                        <img src="{{ banner.image.url }}" alt="{{ banner.title }}" loading="lazy">
+                    {% endif %}
+                    <div class="promo-content">
+                        {% if banner.badge_text %}
+                            <span class="badge badge-accent">{{ banner.badge_text }}</span>
+                        {% endif %}
+                        <h3 class="promo-title">{{ banner.title }}</h3>
+                        <p class="promo-text">{{ banner.subtitle }}</p>
+                        <a href="{{ banner.cta_url }}" class="btn btn-primary btn-sm">{{ banner.cta_text }} →</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 5. SALE / DISCOUNTED PRODUCTS -->
+{% if sale_products %}
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Chegirmadagi mahsulotlar</h2>
+                <p class="section-subtitle">Foydali narxlarda xarid qilib ulguring</p>
+            </div>
+            <a href="{% url 'catalog:product_list' %}?sale=1" class="btn btn-outline btn-sm">Barcha chegirmalar →</a>
+        </div>
+        <div class="products-grid">
+            {% for product in sale_products %}
+                {% include "includes/product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 6. NEW PRODUCTS -->
+{% if new_products %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Yangi mahsulotlar</h2>
+                <p class="section-subtitle">Katalogimizga yaqinda qo'shilgan qism va aksessuarlar</p>
+            </div>
+            <a href="{% url 'catalog:product_list' %}?sort=new" class="btn btn-outline btn-sm">Yangilarini ko'rish →</a>
+        </div>
+        <div class="products-grid">
+            {% for product in new_products %}
+                {% include "includes/product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 7. BESTSELLERS -->
+{% if bestseller_products %}
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Eng ko'p sotilganlar</h2>
+                <p class="section-subtitle">Haydovchilar tomonidan vaqt sinovidan o'tgan tanlovlar</p>
+            </div>
+            <a href="{% url 'catalog:product_list' %}?sort=popular" class="btn btn-outline btn-sm">Katalog →</a>
+        </div>
+        <div class="products-grid">
+            {% for product in bestseller_products %}
+                {% include "includes/product_card.html" with product=product %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 8. BRANDS -->
+{% if brands %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Ishonchli brendlar</h2>
+                <p class="section-subtitle">Faqat rasmiy va sifatli jahon ishlab chiqaruvchilari</p>
+            </div>
+        </div>
+        <div class="brands-grid">
+            {% for brand in brands %}
+                <a href="{% url 'catalog:product_list' %}?brand={{ brand.slug }}" class="brand-pill reveal">
+                    <span class="brand-pill-name">{{ brand.name }}</span>
+                    {% if brand.country %}<span class="brand-pill-country">{{ brand.country }}</span>{% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 9. WHY US -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Nima uchun AUTO MARKET?</h2>
+                <p class="section-subtitle">Har bir buyurtmada sifat, aniqlik va qulaylik</p>
+            </div>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </div>
+                <h3 class="feature-title">Original sifat kafolati</h3>
+                <p class="feature-desc">Barcha ehtiyot qismlar tekshirilgan yetkazib beruvchilardan olinadi va rasmiy kafolat beriladi.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+                <h3 class="feature-title">Tezkor yetkazib berish</h3>
+                <p class="feature-desc">Toshkent bo'ylab shu kunning o'zida, barcha viloyatlarga esa 1-3 ish kunida yetkazamiz.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </div>
+                <h3 class="feature-title">Oson va aniq qidiruv</h3>
+                <p class="feature-desc">SKU artikul, brend yoki avtomobil modeli bo'yicha kerakli qismni soniyalarda toping.</p>
+            </div>
+            <div class="feature-card reveal">
+                <div class="feature-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <h3 class="feature-title">Mutaxassis maslahati</h3>
+                <p class="feature-desc">Qaysi qism mos kelishiga ikkilansangiz, aloqa formasi orqali yordam olishingiz mumkin.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 10. CUSTOMER REVIEWS -->
+{% if testimonials %}
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Mijozlar fikrlari</h2>
+                <p class="section-subtitle">Xaridorlarimizning mahsulot va xizmatimiz haqidagi baholari</p>
+            </div>
+        </div>
+        <div class="reviews-grid">
+            {% for review in testimonials %}
+                <div class="review-card reveal">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <span class="star-gold" style="letter-spacing:2px;">{% for i in review.rating|range_stars %}★{% endfor %}</span>
+                        {% if review.is_demo %}<span class="badge badge-neutral">Demo</span>{% endif %}
+                    </div>
+                    <p style="color:var(--text-secondary);font-size:0.92rem;flex:1;">“{{ review.comment }}”</p>
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border);font-size:0.84rem;">
+                        <strong>{{ review.author_name }}</strong>
+                        <a href="{{ review.product.get_absolute_url }}" style="color:var(--accent-hover);">{{ review.product.brand.name }} →</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 11. FAQ -->
+{% if faqs %}
+<section class="section section-alt">
+    <div class="container" style="max-width:900px;">
+        <div class="section-header" style="justify-content:center;text-align:center;">
+            <div>
+                <h2 class="section-title">Ko'p beriladigan savollar</h2>
+                <p class="section-subtitle">Buyurtma va yetkazib berish bo'yicha qisqa javoblar</p>
+            </div>
+        </div>
+        <div class="faq-list">
+            {% for faq in faqs %}
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
+                        <span>{{ faq.question }}</span>
+                        <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div class="faq-answer">
+                        <p>{{ faq.answer }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div style="text-align:center;margin-top:24px;">
+            <a href="{% url 'core:faq' %}" class="btn btn-outline btn-sm">Barcha savollar →</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 12. NEWSLETTER -->
+<section class="section">
+    <div class="container">
+        <div class="newsletter-box reveal">
+            <div>
+                <span class="badge badge-accent" style="margin-bottom:10px;">MAXSUS TAKLIFLAR</span>
+                <h2 style="font-size:1.65rem;font-weight:800;margin-bottom:6px;">Chegirmalar va yangiliklardan xabardor bo'ling</h2>
+                <p style="color:var(--text-secondary);font-size:0.94rem;">Emailingizni qoldiring — yangi partiyalar va aksiyalar haqida birinchilardan bo'lib yozamiz.</p>
+            </div>
+            <form action="{% url 'core:newsletter_subscribe' %}" method="post" class="newsletter-form">
+                {% csrf_token %}
+                <input type="email" name="email" class="form-input" placeholder="Email manzilingiz" required>
+                <button type="submit" class="btn btn-primary">Obuna bo'lish</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

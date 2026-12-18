@@ -1,0 +1,89 @@
+/* AUTO MARKET — Midnight Premium Django Admin Skin */
+:root {
+    --primary: #2675F5;
+    --secondary: #171B22;
+    --accent: #438BFF;
+    --primary-fg: #F5F7FA;
+    --body-fg: #F5F7FA;
+    --body-bg: #0B0D10;
+    --body-quiet-color: #AAB2BF;
+    --body-loud-color: #FFFFFF;
+    --header-color: #F5F7FA;
+    --header-branding-color: #F5F7FA;
+    --header-bg: #141820;
+    --header-link-color: #AAB2BF;
+    --breadcrumbs-bg: #171B22;
+    --breadcrumbs-link-fg: #6EA8FE;
+    --breadcrumbs-fg: #AAB2BF;
+    --link-fg: #6EA8FE;
+    --link-hover-color: #93C5FD;
+    --darkened-bg: #141820;
+    --selected-bg: #1D232D;
+    --selected-row: #1D232D;
+    --hairline-color: #29313D;
+    --border-color: #29313D;
+    --button-bg: #2675F5;
+    --button-hover-bg: #438BFF;
+    --default-button-bg: #2675F5;
+    --default-button-hover-bg: #438BFF;
+    --object-tools-bg: #1D232D;
+    --object-tools-hover-bg: #2675F5;
+}
+
+#header {
+    border-bottom: 1px solid #29313D;
+    padding: 12px 24px;
+}
+
+.am-admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.am-admin-brand img {
+    height: 34px;
+    width: auto;
+}
+
+.module {
+    border: 1px solid #29313D;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #141820;
+}
+.module caption, .module h2 {
+    background: #171B22;
+    color: #F5F7FA;
+    font-weight: 700;
+}
+input[type=text], input[type=password], input[type=email], input[type=number], textarea, select {
+    background: #0B0D10;
+    color: #F5F7FA;
+    border: 1px solid #29313D;
+    border-radius: 6px;
+}
+.button, input[type=submit], input[type=button], .submit-row input {
+    border-radius: 8px;
+}
+.am-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+.am-kpi-card {
+    background: #141820;
+    border: 1px solid #29313D;
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+.am-kpi-label {
+    color: #AAB2BF;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+.am-kpi-val {
+    color: #F5F7FA;
+    font-size: 24px;
+    font-weight: 800;
+}

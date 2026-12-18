@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Biz haqimizda — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb"><a href="{% url 'core:home' %}">Bosh sahifa</a><span>/</span><span style="color:var(--text-primary);">Biz haqimizda</span></div>
+        <h1 class="section-title">AUTO MARKET haqida</h1>
+        <p class="section-subtitle">{{ site_settings.tagline }}</p>
+    </div>
+</div>
+
+<section class="section">
+    <div class="container">
+        <div class="form-grid-2" style="gap:28px;margin-bottom:36px;">
+            <div class="card">
+                <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:14px;">Bizning maqsadimiz</h2>
+                <p style="color:var(--text-secondary);margin-bottom:12px;">
+                    AUTO MARKET — avtomobil egalari va avtoservislar uchun yaratilgan zamonaviy, sodda va ishonchli ehtiyot qismlar internet-do'koni.
+                </p>
+                <p style="color:var(--text-secondary);">
+                    Biz murakkab kataloglarni oddiy va tushunarli shaklga keltirdik: kerakli qismni SKU artikuli, brend yoki avtomobil modeli bo'yicha bir necha soniyada topib, buyurtma berishingiz mumkin.
+                </p>
+            </div>
+            <div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:center;">
+                <div style="padding:18px;background:var(--bg-primary);border-radius:var(--radius-md);border:1px solid var(--border);text-align:center;">
+                    <div style="font-size:2rem;font-weight:800;color:var(--accent-hover);" class="tabular">{{ stats.products_count }}+</div>
+                    <div style="font-size:0.84rem;color:var(--text-secondary);">Katalog mahsulotlari</div>
+                </div>
+                <div style="padding:18px;background:var(--bg-primary);border-radius:var(--radius-md);border:1px solid var(--border);text-align:center;">
+                    <div style="font-size:2rem;font-weight:800;color:var(--accent-hover);" class="tabular">{{ stats.brands_count }}+</div>
+                    <div style="font-size:0.84rem;color:var(--text-secondary);">Rasmiy brendlar</div>
+                </div>
+                <div style="padding:18px;background:var(--bg-primary);border-radius:var(--radius-md);border:1px solid var(--border);text-align:center;">
+                    <div style="font-size:2rem;font-weight:800;color:var(--accent-hover);" class="tabular">{{ stats.categories_count }}</div>
+                    <div style="font-size:0.84rem;color:var(--text-secondary);">Kategoriyalar</div>
+                </div>
+                <div style="padding:18px;background:var(--bg-primary);border-radius:var(--radius-md);border:1px solid var(--border);text-align:center;">
+                    <div style="font-size:2rem;font-weight:800;color:var(--accent-hover);" class="tabular">{{ stats.regions_count }}</div>
+                    <div style="font-size:0.84rem;color:var(--text-secondary);">Yetkazish hududlari</div>
+                </div>
+            </div>
+        </div>
+        <div style="text-align:center;">
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-primary btn-lg">Katalogni ko'rish →</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

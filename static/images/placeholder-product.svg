@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" fill="none">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="55%">
+      <stop offset="0%" stop-color="#1D232D"/>
+      <stop offset="100%" stop-color="#0E1116"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#g)"/>
+  <circle cx="300" cy="195" r="76" stroke="#29313D" stroke-width="2" stroke-dasharray="8 6"/>
+  <path d="M300 148L262 226H281L300 185L319 226H338L300 148Z" fill="#29313D"/>
+  <path d="M284 210L300 200L316 210L310 222L300 215L290 222L284 210Z" fill="#2675F5" opacity="0.8"/>
+  <text x="300" y="312" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="16" font-weight="600" letter-spacing="0.18em" fill="#AAB2BF">AUTO MARKET</text>
+  <text x="300" y="336" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="12" fill="#64748B">Rasm yuklanmoqda...</text>
+</svg>

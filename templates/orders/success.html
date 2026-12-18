@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load automarket_tags %}
+
+{% block title %}Buyurtma qabul qilindi #{{ order.order_number }} — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding:56px 16px;max-width:760px;">
+    <div class="card" style="text-align:center;padding:44px 30px;">
+        <div style="width:68px;height:68px;border-radius:50%;background:var(--success-soft);color:var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:2rem;">
+            ✓
+        </div>
+        <span class="badge badge-success" style="margin-bottom:12px;">BUYURTMA QABUL QILINDI</span>
+        <h1 style="font-size:1.85rem;font-weight:800;margin-bottom:10px;">Rahmat, {{ order.full_name }}!</h1>
+        <p style="color:var(--text-secondary);margin-bottom:24px;">
+            Buyurtmangiz muvaffaqiyatli ro'yxatga olindi. Tez orada operatorimiz siz bilan bog'lanadi.
+        </p>
+
+        <div style="padding:20px;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-lg);text-align:left;margin-bottom:26px;">
+            <div class="summary-row"><span>Buyurtma raqami:</span><strong style="color:var(--accent-hover);">{{ order.order_number }}</strong></div>
+            <div class="summary-row"><span>Holati:</span><span class="badge {{ order.status_badge_class }}">{{ order.get_status_display }}</span></div>
+            <div class="summary-row"><span>Telefon:</span><strong>{{ order.phone }}</strong></div>
+            <div class="summary-row"><span>Manzil:</span><strong>{{ order.region_name }}, {{ order.address }}</strong></div>
+            <div class="summary-row"><span>To'lov usuli:</span><strong>{{ order.get_payment_method_display }}</strong></div>
+            <div class="summary-row summary-total"><span>Jami summa:</span><span class="tabular">{{ order.total|uzs }}</span></div>
+        </div>
+
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="{% url 'orders:detail' order.order_number %}" class="btn btn-primary">Buyurtma tafsilotlari</a>
+            <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">Katalogga qaytish</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

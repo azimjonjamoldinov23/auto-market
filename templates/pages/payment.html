@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}To'lov usullari — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb"><a href="{% url 'core:home' %}">Bosh sahifa</a><span>/</span><span style="color:var(--text-primary);">To'lov</span></div>
+        <h1 class="section-title">To'lov usullari</h1>
+    </div>
+</div>
+<section class="section">
+    <div class="container">
+        <div class="features-grid" style="grid-template-columns:repeat(3,1fr);">
+            <div class="feature-card">
+                <span class="badge badge-success" style="margin-bottom:12px;">FAOL</span>
+                <h3 class="feature-title">Naqd pul</h3>
+                <p class="feature-desc">Buyurtmani qabul qilib, tekshirganingizdan so'ng kuryerga naqd pul orqali to'lash.</p>
+            </div>
+            <div class="feature-card">
+                <span class="badge badge-success" style="margin-bottom:12px;">FAOL</span>
+                <h3 class="feature-title">Yetkazilganda karta orqali</h3>
+                <p class="feature-desc">UzCard yoki Humo kartangiz orqali buyurtma yetkazilganda terminal yoki o'tkazma bilan to'lash.</p>
+            </div>
+            <div class="feature-card">
+                <span class="badge badge-accent" style="margin-bottom:12px;">TEZ KUNDA</span>
+                <h3 class="feature-title">Onlayn to'lov (Payme / Click)</h3>
+                <p class="feature-desc">Kelajakdagi versiyada to'g'ridan-to'g'ri sayt ichida xavfsiz onlayn to'lov integratsiyasi ishga tushiriladi.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

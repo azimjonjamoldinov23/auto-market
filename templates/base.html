@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_settings.site_name }} — Avtomobil ehtiyot qismlari va aksessuarlari{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_settings.seo_description }}{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name }} — Avtomobil ehtiyot qismlari{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_settings.seo_description }}{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}?v=20261218">
+    <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}?v=20261218-back1">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+    <!-- Minimalist branded loading screen -->
+    <div id="pageLoader" class="page-loader" aria-hidden="true">
+        <img src="{% static 'images/logo.svg' %}" alt="AUTO MARKET" style="height:44px;width:auto;">
+        <div class="spinner"></div>
+    </div>
+
+    {% include "includes/navbar.html" %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% include "includes/footer.html" %}
+    {% include "includes/cart_drawer.html" %}
+    {% include "includes/toast.html" %}
+
+    <!-- Search Modal -->
+    <div id="searchModal" class="search-modal" role="dialog" aria-modal="true" aria-label="Mahsulot qidirish">
+        <div class="search-modal-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                <h3 style="font-size:1.1rem;font-weight:700;">Katalog bo'yicha qidirish</h3>
+                <button type="button" class="toast-close" data-close-search aria-label="Yopish" style="font-size:1.5rem;">&times;</button>
+            </div>
+            <form action="{% url 'catalog:search' %}" method="get" style="display:flex;gap:10px;">
+                <input id="modalSearchInput" type="search" name="q" class="form-input" placeholder="Mahsulot nomi, SKU, brend yoki avtomobil modeli (masalan: Cobalt, Brembo)..." required>
+                <button type="submit" class="btn btn-primary">Qidirish</button>
+            </form>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+                <span style="font-size:0.8rem;color:var(--text-muted);width:100%;">Mashhur qidiruvlar:</span>
+                <a href="{% url 'catalog:search' %}?q=rul" class="badge badge-neutral">Rul</a>
+                <a href="{% url 'catalog:search' %}?q=kalonka" class="badge badge-neutral">Kalonka</a>
+                <a href="{% url 'catalog:search' %}?q=sabvufer" class="badge badge-neutral">Sabvufer</a>
+                <a href="{% url 'catalog:search' %}?q=Cobalt" class="badge badge-neutral">Cobalt</a>
+                <a href="{% url 'catalog:search' %}?q=Brembo" class="badge badge-neutral">Brembo</a>
+                <a href="{% url 'catalog:search' %}?q=LED" class="badge badge-neutral">LED fara</a>
+                <a href="{% url 'catalog:search' %}?q=amortizator" class="badge badge-neutral">Amortizator</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}?v=20261218-winter5"></script>
+    <script src="{% static 'js/profile-photo.js' %}?v=3"></script>
+    <script src="{% static 'js/cart.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

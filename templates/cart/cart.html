@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load static automarket_tags %}
+
+{% block title %}Savatcha — {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'core:home' %}">Bosh sahifa</a>
+            <span>/</span>
+            <span style="color:var(--text-primary);">Savatcha</span>
+        </div>
+        <h1 class="section-title">Savatchangiz</h1>
+    </div>
+</div>
+
+<div class="container">
+    {% if items %}
+        <div class="cart-layout">
+            <div>
+                {% for item in items %}
+                    <div class="cart-item-row">
+                        <a href="{{ item.product.get_absolute_url }}">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}?v=20261218-photos4" alt="{{ item.product.name }}">
+                            {% else %}
+                                <img src="{% static 'images/placeholder-product.svg' %}" alt="{{ item.product.name }}">
+                            {% endif %}
+                        </a>
+
+                        <div style="min-width:0;">
+                            <a href="{{ item.product.get_absolute_url }}" style="font-weight:700;font-size:0.96rem;display:block;">{{ item.product.name }}</a>
+                            <div style="font-size:0.8rem;color:var(--text-muted);margin:4px 0;">{{ item.product.brand.name }} • SKU: {{ item.product.sku }}</div>
+                            <div style="font-size:0.9rem;color:var(--text-secondary);" class="tabular">{{ item.unit_price|uzs }} / dona</div>
+                        </div>
+
+                        <div class="cart-row-qty">
+                            <form action="{% url 'cart:update' item.id %}" method="post" class="qty-control">
+                                {% csrf_token %}
+                                <button type="submit" name="action" value="dec" class="qty-btn" aria-label="Kamaytirish">−</button>
+                                <input type="text" readonly value="{{ item.quantity }}" class="qty-input" aria-label="Miqdor">
+                                <button type="submit" name="action" value="inc" class="qty-btn" aria-label="Oshirish">+</button>
+                            </form>
+                        </div>
+
+                        <div class="cart-row-total tabular" style="font-weight:800;font-size:1.05rem;min-width:120px;text-align:right;">
+                            {{ item.line_total|uzs }}
+                        </div>
+
+                        <div class="cart-row-del">
+                            <form action="{% url 'cart:remove' item.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm" title="O'chirish" aria-label="O'chirish">✕</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:12px;">
+                    <a href="{% url 'catalog:product_list' %}" class="btn btn-secondary">← Xaridni davom ettirish</a>
+                    <form action="{% url 'cart:clear' %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm">Savatchani tozalash</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Summary Sidebar -->
+            <aside class="card" style="height:fit-content;">
+                <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:16px;">Buyurtma xulosasi</h2>
+
+                <!-- Coupon Form -->
+                <div style="padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border);">
+                    {% if cart.coupon %}
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--success-soft);border:1px solid rgba(34,197,94,0.3);border-radius:var(--radius-sm);">
+                            <span style="font-size:0.86rem;color:#4ADE80;font-weight:700;">Kupon: {{ cart.coupon.code }}</span>
+                            <form action="{% url 'cart:remove_coupon' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="toast-close" style="color:#4ADE80;" title="Bekor qilish">&times;</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form action="{% url 'cart:apply_coupon' %}" method="post" style="display:flex;gap:8px;">
+                            {% csrf_token %}
+                            <input type="text" name="coupon_code" class="form-input" placeholder="Kupon kodi (AUTO10)" style="padding:9px 12px;font-size:0.88rem;">
+                            <button type="submit" class="btn btn-secondary btn-sm">Qo'llash</button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="summary-row">
+                    <span>Mahsulotlar ({{ cart.total_items }} dona)</span>
+                    <span class="tabular" style="color:var(--text-primary);">{{ cart.subtotal|uzs }}</span>
+                </div>
+
+                {% if cart.product_savings %}
+                <div class="summary-row">
+                    <span>Aksiya tejamkorligi</span>
+                    <span class="tabular" style="color:var(--success);">−{{ cart.product_savings|uzs }}</span>
+                </div>
+                {% endif %}
+
+                {% if cart.coupon_discount %}
+                <div class="summary-row">
+                    <span>Kupon chegirmasi</span>
+                    <span class="tabular" style="color:var(--success);">−{{ cart.coupon_discount|uzs }}</span>
+                </div>
+                {% endif %}
+
+                <div class="summary-row">
+                    <span>Yetkazib berish</span>
+                    <span style="font-size:0.84rem;">Checkoutda hisoblanadi</span>
+                </div>
+
+                <div class="summary-row summary-total">
+                    <span>Jami:</span>
+                    <span class="tabular">{{ cart.total|uzs }}</span>
+                </div>
+
+                <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg" style="width:100%;margin-top:18px;">Buyurtma berish →</a>
+                <p style="font-size:0.78rem;color:var(--text-muted);text-align:center;margin-top:12px;">
+                    {{ site_settings.free_delivery_threshold|uzs }} dan yuqori buyurtmalarga yetkazish bepul.
+                </p>
+            </aside>
+        </div>
+    {% else %}
+        <div style="padding:56px 0;">
+            <div class="empty-state">
+                <h3>Savatchangiz hozircha bo'sh</h3>
+                <p>Katalogdan o'zingizga kerakli avtomobil ehtiyot qismlarini tanlang.</p>
+                <a href="{% url 'catalog:product_list' %}" class="btn btn-primary btn-lg">Katalogga o'tish</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

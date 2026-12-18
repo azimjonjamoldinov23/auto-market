@@ -1,0 +1,75 @@
+{% load static automarket_tags %}
+<article class="product-card reveal">
+    <div class="product-media">
+        <a href="{{ product.get_absolute_url }}" aria-label="{{ product.name }}">
+            {% if product.image %}
+                <img src="{{ product.image.url }}?v=20261218-photos4" alt="{{ product.name }}" loading="lazy" width="400" height="300">
+            {% else %}
+                <img src="{% static 'images/placeholder-product.svg' %}" alt="{{ product.name }}" loading="lazy" width="400" height="300">
+            {% endif %}
+        </a>
+
+        <div class="product-badges">
+            {% if product.has_discount %}
+                <span class="badge badge-sale">{% if product.is_new_year_sale %}-50%{% else %}-{{ product.discount_percent }}%{% endif %}</span>
+            {% endif %}
+            {% if product.is_new %}
+                <span class="badge badge-new">Yangi</span>
+            {% endif %}
+            {% if product.is_demo %}
+                <span class="badge badge-neutral" title="Demo katalog mahsuloti">Demo</span>
+            {% endif %}
+        </div>
+
+        <form action="{% url 'favorites:toggle' product.id %}" method="post" class="js-toggle-fav">
+            {% csrf_token %}
+            <button type="submit" class="product-fav-btn {% if product.id in favorite_product_ids %}active{% endif %}" aria-label="Sevimlilarga qo'shish" title="Sevimlilarga qo'shish">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
+        </form>
+    </div>
+
+    <div class="product-body">
+        <div class="product-meta-top">
+            <span>{{ product.brand.name }}</span>
+            <span>{{ product.sku }}</span>
+        </div>
+
+        <a href="{{ product.get_absolute_url }}" class="product-title">{{ product.name }}</a>
+
+        <div class="product-rating">
+            <span class="star-gold">★</span>
+            <strong style="color:var(--text-primary);">{{ product.rating }}</strong>
+            {% if product.reviews_count %}
+                <span>({{ product.reviews_count }})</span>
+            {% endif %}
+            <span style="margin-left:auto;" class="product-stock {% if product.in_stock %}stock-in{% else %}stock-out{% endif %}">
+                {% if product.in_stock %}Mavjud{% else %}Tugagan{% endif %}
+            </span>
+        </div>
+
+        <div class="product-price-row">
+            {% if product.has_discount %}
+                <span class="product-old-price">{{ product.price|uzs }}</span>
+            {% else %}
+                <span class="product-old-price" style="visibility:hidden;">0 so'm</span>
+            {% endif %}
+            <span class="product-price">{{ product.final_price|uzs }}</span>
+        </div>
+
+        <div class="product-actions">
+            {% if product.in_stock %}
+                <form action="{% url 'cart:add' product.id %}" method="post" class="js-add-to-cart">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-primary btn-sm">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        Savatchaga qo'shish
+                    </button>
+                </form>
+            {% else %}
+                <a href="{{ product.get_absolute_url }}" class="btn btn-secondary btn-sm">Batafsil</a>
+            {% endif %}
+        </div>
+    </div>
+</article>

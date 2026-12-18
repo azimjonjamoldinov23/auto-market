@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<canvas id="adminSnow" class="am-admin-snow" aria-hidden="true"></canvas>
+<div class="am-dashboard">
+    <div class="am-dashboard-heading">
+        <h1>Boshqaruv paneli</h1>
+        <p>Kerakli bo‘limni tanlang.</p>
+    </div>
+
+    <nav class="am-shortcuts" aria-label="Boshqaruv bo‘limlari">
+        <a class="am-shortcut" href="{% url 'admin:orders_order_changelist' %}">
+            <span class="am-shortcut-icon">↗</span>
+            <span><strong>Buyurtmalar</strong><small>Yangi va jarayondagi buyurtmalar</small></span>
+        </a>
+        <a class="am-shortcut" href="{% url 'admin:orders_order_changelist' %}?archive=1">
+            <span class="am-shortcut-icon">✓</span>
+            <span><strong>Eski buyurtmalar</strong><small>Yetkazilgan va bekor qilinganlar</small></span>
+        </a>
+        <a class="am-shortcut" href="{% url 'admin:accounts_user_changelist' %}">
+            <span class="am-shortcut-icon">♙</span>
+            <span><strong>Foydalanuvchilar</strong><small>Mijozlar ro‘yxati</small></span>
+        </a>
+        <a class="am-shortcut" href="{% url 'admin:catalog_product_changelist' %}?inventory=1">
+            <span class="am-shortcut-icon">▤</span>
+            <span><strong>Omborxona</strong><small>Mahsulot qoldig‘ini boshqarish</small></span>
+        </a>
+        <a class="am-shortcut am-shortcut-primary" href="{% url 'admin:catalog_product_add' %}">
+            <span class="am-shortcut-icon">＋</span>
+            <span><strong>Mahsulot qo‘shish</strong><small>Yangi mahsulotni katalogga kiriting</small></span>
+        </a>
+    </nav>
+</div>
+<script src="{% static 'js/admin-snow.js' %}?v=20261219-winter1" defer></script>
+{% endblock %}
