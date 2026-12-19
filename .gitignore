@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+ENV/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and runtime uploads
+db.sqlite3
+*.sqlite3
+media/
+staticfiles/
+
+# Test and tooling artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
