@@ -239,6 +239,13 @@ if DATABASE_URL:
 
 else:
 
+    # Vercel production and preview deployments must always use persistent PostgreSQL.
+    # Never silently fall back to an ephemeral SQLite file on a serverless runtime.
+    if os.environ.get("VERCEL") == "1" or os.environ.get("VERCEL_ENV"):
+        raise RuntimeError(
+            "DATABASE_URL must be configured for every Vercel deployment."
+        )
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
